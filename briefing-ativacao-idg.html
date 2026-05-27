@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Briefing de Ativação — IDG</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: rgba(201,168,76,0.15);
+    --dark: #0D0E12;
+    --dark-2: #13151C;
+    --dark-3: #1A1D27;
+    --dark-4: #21252F;
+    --border: rgba(201,168,76,0.2);
+    --border-subtle: rgba(255,255,255,0.06);
+    --text: #E8E4DC;
+    --text-dim: #8A8578;
+    --text-muted: #5A5650;
+    --blue: #5B9BD5;
+    --blue-dim: rgba(91,155,213,0.12);
+    --green: #6BAE78;
+    --green-dim: rgba(107,174,120,0.12);
+    --purple: #9B7FD4;
+    --purple-dim: rgba(155,127,212,0.12);
+    --coral: #D47F7F;
+    --coral-dim: rgba(212,127,127,0.12);
+    --amber: #E8A94A;
+    --amber-dim: rgba(232,169,74,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--dark); color:var(--text); font-family:'DM Sans',sans-serif; font-weight:300; min-height:100vh; }
+
+  /* HEADER */
+  .header {
+    background:var(--dark-2);
+    border-bottom:1px solid var(--border);
+    padding:36px 56px 28px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:32px;
+  }
+  .church-label { font-size:10px; font-weight:500; letter-spacing:0.3em; color:var(--gold); text-transform:uppercase; margin-bottom:10px; }
+  .header h1 { font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:300; color:var(--text); line-height:1.1; }
+  .header h1 span { color:var(--gold); font-style:italic; }
+  .header-meta { text-align:right; flex-shrink:0; }
+  .header-meta .period { font-family:'Cormorant Garamond',serif; font-size:18px; font-weight:300; color:var(--text-dim); margin-bottom:4px; }
+  .header-meta .method { font-size:10px; font-weight:500; letter-spacing:0.2em; color:var(--gold); text-transform:uppercase; }
+
+  /* METRICS BAR */
+  .metrics-bar {
+    background:var(--dark-3);
+    border-bottom:1px solid var(--border-subtle);
+    padding:20px 56px;
+    display:flex;
+    gap:0;
+    overflow-x:auto;
+  }
+  .metric-item {
+    flex:1;
+    min-width:120px;
+    padding:0 24px;
+    border-right:1px solid var(--border-subtle);
+    text-align:center;
+  }
+  .metric-item:first-child { padding-left:0; }
+  .metric-item:last-child { border-right:none; }
+  .metric-num { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:600; color:var(--gold); line-height:1; margin-bottom:4px; }
+  .metric-label { font-size:10px; font-weight:500; letter-spacing:0.15em; text-transform:uppercase; color:var(--text-dim); margin-bottom:2px; }
+  .metric-sub { font-size:11px; color:var(--text-muted); }
+
+  /* TABS */
+  .tabs-bar {
+    background:var(--dark-2);
+    border-bottom:1px solid var(--border-subtle);
+    padding:0 56px;
+    display:flex;
+    gap:0;
+    overflow-x:auto;
+  }
+  .tab-btn {
+    font-family:'DM Sans',sans-serif;
+    font-size:12px;
+    font-weight:500;
+    letter-spacing:0.05em;
+    color:var(--text-dim);
+    background:transparent;
+    border:none;
+    border-bottom:2px solid transparent;
+    padding:16px 20px;
+    cursor:pointer;
+    transition:color 0.15s, border-color 0.15s;
+    white-space:nowrap;
+  }
+  .tab-btn:hover { color:var(--text); }
+  .tab-btn.active { color:var(--gold); border-bottom-color:var(--gold); }
+
+  /* MAIN */
+  .main { padding:40px 56px; max-width:1400px; margin:0 auto; }
+  .pane { display:none; }
+  .pane.active { display:block; }
+
+  /* ALERT BOX */
+  .alert {
+    background:rgba(201,168,76,0.08);
+    border:1px solid rgba(201,168,76,0.25);
+    border-radius:8px;
+    padding:14px 18px;
+    font-size:13px;
+    color:var(--gold-light);
+    line-height:1.6;
+    margin-bottom:24px;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+  }
+  .alert-icon { font-size:16px; flex-shrink:0; margin-top:1px; }
+  .alert.info { background:rgba(91,155,213,0.08); border-color:rgba(91,155,213,0.25); color:#8BB8E8; }
+  .alert.info .alert-icon { color:#5B9BD5; }
+
+  /* SECTION */
+  .section { margin-bottom:36px; }
+  .sec-title {
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-bottom:16px;
+    padding-bottom:12px;
+    border-bottom:1px solid var(--border-subtle);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+
+  /* CARDS */
+  .cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; }
+  .card {
+    background:var(--dark-2);
+    border:1px solid var(--border-subtle);
+    border-radius:10px;
+    padding:18px 20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:0; }
+  .card.blue::before { background:var(--blue); }
+  .card.green::before { background:var(--green); }
+  .card.gold::before { background:var(--gold); }
+  .card.purple::before { background:var(--purple); }
+  .card.coral::before { background:var(--coral); }
+  .card.amber::before { background:var(--amber); }
+
+  .card-header { display:flex; align-items:flex-start; gap:12px; margin-bottom:10px; }
+  .card-icon {
+    width:34px; height:34px; border-radius:8px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; flex-shrink:0;
+  }
+  .card-icon.blue { background:var(--blue-dim); color:var(--blue); }
+  .card-icon.green { background:var(--green-dim); color:var(--green); }
+  .card-icon.gold { background:var(--gold-dim); color:var(--gold); }
+  .card-icon.purple { background:var(--purple-dim); color:var(--purple); }
+  .card-icon.coral { background:var(--coral-dim); color:var(--coral); }
+  .card-icon.amber { background:var(--amber-dim); color:var(--amber); }
+
+  .card-title { font-size:14px; font-weight:500; color:var(--text); line-height:1.3; }
+  .card-desc { font-size:12px; color:var(--text-dim); line-height:1.65; margin-top:2px; }
+  .card-tag {
+    display:inline-block; font-size:10px; font-weight:500;
+    padding:3px 9px; border-radius:20px; margin-top:10px;
+  }
+  .tag-blue { background:var(--blue-dim); color:var(--blue); }
+  .tag-green { background:var(--green-dim); color:var(--green); }
+  .tag-gold { background:var(--gold-dim); color:var(--gold); }
+  .tag-purple { background:var(--purple-dim); color:var(--purple); }
+  .tag-gray { background:rgba(255,255,255,0.05); color:var(--text-dim); }
+  .tag-amber { background:var(--amber-dim); color:var(--amber); }
+
+  /* SCRIPT BLOCK */
+  .script-block {
+    background:var(--dark-3);
+    border-left:3px solid var(--gold);
+    border-radius:0 6px 6px 0;
+    padding:12px 14px;
+    font-size:12px;
+    color:var(--text-dim);
+    line-height:1.65;
+    font-style:italic;
+    margin-top:10px;
+  }
+
+  /* WHATSAPP FLOW */
+  .flow-grid { display:flex; flex-direction:column; gap:4px; }
+  .flow-row {
+    display:grid;
+    grid-template-columns:100px 1fr;
+    gap:0;
+    border-radius:8px;
+    overflow:hidden;
+    border:1px solid var(--border-subtle);
+  }
+  .flow-day {
+    background:var(--dark-3);
+    padding:16px 14px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .flow-day-name { font-size:11px; font-weight:500; color:var(--text); letter-spacing:0.05em; }
+  .flow-day-time { font-size:10px; color:var(--gold); margin-top:3px; }
+  .flow-content { background:var(--dark-2); padding:14px 18px; }
+  .flow-badges { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+  .flow-badge {
+    font-size:10px; font-weight:500; padding:2px 8px; border-radius:20px;
+  }
+  .fb-wa { background:#E1F5EE20; color:#6BAE78; border:1px solid rgba(107,174,120,0.2); }
+  .fb-video { background:var(--purple-dim); color:var(--purple); border:1px solid rgba(155,127,212,0.2); }
+  .fb-art { background:var(--blue-dim); color:var(--blue); border:1px solid rgba(91,155,213,0.2); }
+  .flow-text { font-size:12px; color:var(--text-dim); line-height:1.6; }
+  .flow-example {
+    background:var(--dark-4);
+    border-radius:6px;
+    padding:8px 12px;
+    font-size:11px;
+    color:var(--text-muted);
+    font-style:italic;
+    margin-top:8px;
+    line-height:1.5;
+  }
+
+  /* RÉGUA EVENTOS */
+  .regua-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:8px; }
+  .regua-item {
+    background:var(--dark-2);
+    border:1px solid var(--border-subtle);
+    border-radius:8px;
+    padding:14px 16px;
+    border-top:3px solid var(--gold);
+  }
+  .regua-quando { font-size:10px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--gold); margin-bottom:6px; }
+  .regua-acao { font-size:12px; color:var(--text-dim); line-height:1.55; }
+
+  /* METAS */
+  .goals-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; margin-bottom:24px; }
+  .goal-card {
+    background:var(--dark-2);
+    border:1px solid var(--border-subtle);
+    border-radius:10px;
+    padding:16px 18px;
+  }
+  .goal-top { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+  .goal-name { font-size:13px; font-weight:500; color:var(--text); }
+  .goal-prazo { font-size:10px; color:var(--text-muted); }
+  .goal-bar-bg { height:5px; background:var(--dark-4); border-radius:3px; margin-bottom:10px; overflow:hidden; }
+  .goal-bar-fill { height:100%; border-radius:3px; }
+  .goal-nums { display:flex; justify-content:space-between; font-size:11px; }
+  .goal-atual { color:var(--text-dim); }
+  .goal-meta { font-weight:500; color:var(--gold); }
+
+  /* FEEDBACK GRID */
+  .feedback-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:8px; margin-top:12px; }
+  .fb-item {
+    background:var(--dark-3);
+    border:1px solid var(--border-subtle);
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:12px;
+    color:var(--text-dim);
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    line-height:1.5;
+  }
+  .fb-item-icon { font-size:15px; flex-shrink:0; margin-top:1px; color:var(--text-muted); }
+
+  /* ALAVANCAS */
+  .alavancas { display:flex; flex-direction:column; gap:8px; }
+  .alavanca {
+    background:var(--dark-2);
+    border:1px solid var(--border-subtle);
+    border-radius:10px;
+    padding:18px 20px;
+    display:flex;
+    gap:16px;
+    align-items:flex-start;
+  }
+  .alavanca-num {
+    font-family:'Cormorant Garamond',serif;
+    font-size:36px;
+    font-weight:600;
+    color:var(--gold);
+    line-height:1;
+    flex-shrink:0;
+    width:36px;
+    text-align:center;
+  }
+  .alavanca-body {}
+  .alavanca-title { font-size:14px; font-weight:500; color:var(--text); margin-bottom:5px; }
+  .alavanca-desc { font-size:12px; color:var(--text-dim); line-height:1.65; }
+
+  /* PASSOS */
+  .steps { display:flex; flex-direction:column; gap:8px; }
+  .step {
+    background:var(--dark-2);
+    border:1px solid var(--border-subtle);
+    border-radius:10px;
+    padding:18px 20px;
+    display:flex;
+    gap:16px;
+  }
+  .step-num {
+    width:28px; height:28px; border-radius:50%;
+    background:var(--gold-dim);
+    color:var(--gold);
+    font-size:12px;
+    font-weight:500;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .step-body {}
+  .step-title { font-size:13px; font-weight:500; color:var(--text); margin-bottom:5px; }
+  .step-desc { font-size:12px; color:var(--text-dim); line-height:1.65; }
+
+  /* MEDIÇÃO */
+  .medicao-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; }
+  .medicao-item {
+    background:var(--dark-2);
+    border:1px solid var(--border-subtle);
+    border-radius:8px;
+    padding:14px 16px;
+  }
+  .medicao-title { font-size:12px; font-weight:500; color:var(--text); margin-bottom:4px; }
+  .medicao-desc { font-size:11px; color:var(--text-dim); line-height:1.55; }
+
+  /* FOOTER */
+  .footer {
+    border-top:1px solid var(--border);
+    padding:24px 56px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .footer-left { font-size:11px; color:var(--text-dim); }
+  .footer-left span { color:var(--gold); }
+  .footer-right { font-size:10px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-muted); }
+
+  @media(max-width:768px){
+    .header { padding:24px 20px 20px; flex-direction:column; align-items:flex-start; gap:16px; }
+    .header-meta { text-align:left; }
+    .metrics-bar { padding:16px 20px; gap:0; }
+    .metric-item { min-width:100px; padding:0 16px; }
+    .tabs-bar { padding:0 20px; }
+    .tab-btn { padding:14px 14px; font-size:11px; }
+    .main { padding:24px 20px; }
+    .footer { padding:20px; flex-direction:column; gap:8px; text-align:center; }
+    .flow-row { grid-template-columns:80px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="church-label">Igreja de Deus no Guará</div>
+    <h1>Briefing de <span>Ativação</span><br>Coordenadores</h1>
+  </div>
+  <div class="header-meta">
+    <div class="period">Reunião · 19 Mai 2026</div>
+    <div class="method">Método ARCG · Douglas Rodrigues</div>
+  </div>
+</div>
+
+<div class="metrics-bar">
+  <div class="metric-item">
+    <div class="metric-num">900</div>
+    <div class="metric-label">Membros</div>
+    <div class="metric-sub">base total</div>
+  </div>
+  <div class="metric-item">
+    <div class="metric-num">94</div>
+    <div class="metric-label">Média quarta</div>
+    <div class="metric-sub">10,4% da base</div>
+  </div>
+  <div class="metric-item">
+    <div class="metric-num">309</div>
+    <div class="metric-label">Média domingo</div>
+    <div class="metric-sub">34,3% da base</div>
+  </div>
+  <div class="metric-item">
+    <div class="metric-num">600</div>
+    <div class="metric-label">Alcance WhatsApp</div>
+    <div class="metric-sub">2 grupos</div>
+  </div>
+  <div class="metric-item">
+    <div class="metric-num">19,3%</div>
+    <div class="metric-label">Freq. geral</div>
+    <div class="metric-sub">média todos os cultos</div>
+  </div>
+</div>
+
+<div class="tabs-bar">
+  <button class="tab-btn active" onclick="showTab('diagnostico',this)">Diagnóstico</button>
+  <button class="tab-btn" onclick="showTab('whatsapp',this)">WhatsApp</button>
+  <button class="tab-btn" onclick="showTab('redes',this)">Redes sociais</button>
+  <button class="tab-btn" onclick="showTab('culto',this)">Ações no culto</button>
+  <button class="tab-btn" onclick="showTab('lider',this)">Briefing liderança</button>
+  <button class="tab-btn" onclick="showTab('metas',this)">Metas</button>
+</div>
+
+<div class="main">
+
+  <!-- DIAGNÓSTICO -->
+  <div id="pane-diagnostico" class="pane active">
+    <div class="alert">
+      <div class="alert-icon">⚑</div>
+      <div>O problema primário não é atração de visitantes — é ativação da base existente. A Quarta do Encontro opera a 10% da membresia porque não tem identidade comunicada. O membro não sabe o que perde ao não ir.</div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">O que os dados revelam</div>
+      <div class="cards-grid">
+        <div class="card amber">
+          <div class="card-header">
+            <div class="card-icon amber">◈</div>
+            <div>
+              <div class="card-title">Santa Ceia e domingo têm identidade — quarta não tem</div>
+            </div>
+          </div>
+          <div class="card-desc">40% da base vai à Santa Ceia porque sabe exatamente o que é. 34% vai ao domingo pela mesma razão. A Quarta do Encontro tem um formato rico — adoração íntima, ministração pessoal, oração e unção — mas o membro não sabe disso porque nunca foi comunicado com clareza.</div>
+          <span class="card-tag tag-amber">Causa raiz</span>
+        </div>
+        <div class="card blue">
+          <div class="card-header">
+            <div class="card-icon blue">◉</div>
+            <div>
+              <div class="card-title">756 membros fora da quarta toda semana</div>
+            </div>
+          </div>
+          <div class="card-desc">Com média de 94 presentes, cerca de 806 membros não foram na última quarta. Mesmo considerando os que trabalham ou têm impedimentos reais, há uma parcela significativa que simplesmente perdeu o hábito ou nunca o construiu.</div>
+          <span class="card-tag tag-blue">Oportunidade real</span>
+        </div>
+        <div class="card coral">
+          <div class="card-header">
+            <div class="card-icon coral">▲</div>
+            <div>
+              <div class="card-title">WhatsApp funciona como mural, não como convite</div>
+            </div>
+          </div>
+          <div class="card-desc">O envio atual é reativo — artes empilhadas sem cadência, sem voz humana, sem hierarquia. O membro abre, vê um banner e fecha. A comunicação chega mas não ativa comportamento.</div>
+          <span class="card-tag tag-gray">A corrigir imediatamente</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">As três alavancas de impacto</div>
+      <div class="alavancas">
+        <div class="alavanca">
+          <div class="alavanca-num">1</div>
+          <div class="alavanca-body">
+            <div class="alavanca-title">Posicionamento da Quarta do Encontro</div>
+            <div class="alavanca-desc">Criar e repetir uma frase de identidade fixa para a quarta em todos os canais — digital, WhatsApp e principalmente no púlpito do domingo. O membro precisa saber o que é diferente da quarta em relação ao domingo. Sem isso, qualquer campanha de convite tem teto baixo.</div>
+          </div>
+        </div>
+        <div class="alavanca">
+          <div class="alavanca-num">2</div>
+          <div class="alavanca-body">
+            <div class="alavanca-title">Cadência de comunicação com voz humana</div>
+            <div class="alavanca-desc">WhatsApp com fluxo fixo semanal. Vídeo curto do pastor ou líder na terça à noite como convite para a quarta. Presença humana ativa comportamento — banner não ativa. A diferença entre informar e convocar está na voz de quem fala.</div>
+          </div>
+        </div>
+        <div class="alavanca">
+          <div class="alavanca-num">3</div>
+          <div class="alavanca-body">
+            <div class="alavanca-title">Ativação presencial pela liderança</div>
+            <div class="alavanca-desc">Cada coordenador e líder identifica membros ausentes na quarta e faz convite individual — olho no olho, não mensagem de grupo. Com coleta de feedback estruturado para mapear os motivos reais de ausência e ajustar a estratégia ao longo do tempo.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHATSAPP -->
+  <div id="pane-whatsapp" class="pane">
+    <div class="alert info">
+      <div class="alert-icon">↳</div>
+      <div>Douglas Gomes (MKT) entrega o roteiro semanal toda segunda de manhã para a secretaria executar. Nenhuma arte sai fora do fluxo sem aprovação do MKT. Um conteúdo, ritmo definido, sem improvisos.</div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Fluxo semanal fixo</div>
+      <div class="flow-grid">
+
+        <div class="flow-row">
+          <div class="flow-day">
+            <div class="flow-day-name">Segunda</div>
+            <div class="flow-day-time">19h00</div>
+          </div>
+          <div class="flow-content">
+            <div class="flow-badges"><span class="flow-badge fb-wa">WhatsApp</span><span class="flow-badge" style="background:rgba(255,255,255,0.05);color:var(--text-dim);border:1px solid var(--border-subtle)">Texto</span></div>
+            <div class="flow-text">Abertura de semana — texto de 3 a 4 linhas com os destaques da semana em ordem de prioridade. Sem arte. Sem emoji excessivo. Tom institucional com calor pastoral.</div>
+            <div class="flow-example">"Boa semana. Esta quarta às 20h temos a Quarta do Encontro — um momento preparado para quem está carregando o peso da semana. Domingo às 10h e 19h, Celebração da Família. Detalhes nos próximos dias."</div>
+          </div>
+        </div>
+
+        <div class="flow-row">
+          <div class="flow-day">
+            <div class="flow-day-name">Terça</div>
+            <div class="flow-day-time">20h00</div>
+          </div>
+          <div class="flow-content">
+            <div class="flow-badges"><span class="flow-badge fb-video">Vídeo pastor</span><span class="flow-badge fb-wa">WhatsApp</span></div>
+            <div class="flow-text">Vídeo do pastor ou líder escalado — 30 a 60 segundos. Câmera direta, sem produção elaborada. Convoca para a quarta comunicando o que vai acontecer de específico naquele culto. Gravado no celular, ambiente limpo.</div>
+            <div class="flow-example">Roteiro: nome + o que acontece de específico nesta quarta + convite direto + horário. Máximo 60 segundos. O mesmo vídeo vai para os stories do Instagram.</div>
+          </div>
+        </div>
+
+        <div class="flow-row">
+          <div class="flow-day">
+            <div class="flow-day-name">Quarta</div>
+            <div class="flow-day-time">18h00</div>
+          </div>
+          <div class="flow-content">
+            <div class="flow-badges"><span class="flow-badge fb-wa">WhatsApp</span><span class="flow-badge" style="background:rgba(255,255,255,0.05);color:var(--text-dim);border:1px solid var(--border-subtle)">Texto</span></div>
+            <div class="flow-text">Lembrete final — texto de 2 linhas. Sem arte. Tom direto e humano.</div>
+            <div class="flow-example">"Esta noite às 20h — Quarta do Encontro. Há um lugar preparado para você."</div>
+          </div>
+        </div>
+
+        <div class="flow-row">
+          <div class="flow-day">
+            <div class="flow-day-name">Sábado</div>
+            <div class="flow-day-time">18h00</div>
+          </div>
+          <div class="flow-content">
+            <div class="flow-badges"><span class="flow-badge fb-art">Arte + texto</span><span class="flow-badge fb-wa">WhatsApp</span></div>
+            <div class="flow-text">Antecipação do domingo — arte padrão + texto de 2 linhas. Se tiver pregador ou tema especial, destaca. Se for culto regular, usa o tom da narrativa de marca.</div>
+            <div class="flow-example">"Este domingo preparamos um momento para você e sua família. Celebração da Família — 10h e 19h."</div>
+          </div>
+        </div>
+
+        <div class="flow-row">
+          <div class="flow-day">
+            <div class="flow-day-name">Domingo</div>
+            <div class="flow-day-time">20h00</div>
+          </div>
+          <div class="flow-content">
+            <div class="flow-badges"><span class="flow-badge fb-wa">WhatsApp</span><span class="flow-badge" style="background:rgba(255,255,255,0.05);color:var(--text-dim);border:1px solid var(--border-subtle)">Texto</span></div>
+            <div class="flow-text">Follow-up do culto — texto curto conectando o que aconteceu no domingo com o que vem na quarta. Continuidade de narrativa, não convite isolado.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Régua para eventos nível A — 4 momentos fixos</div>
+      <div class="regua-grid">
+        <div class="regua-item">
+          <div class="regua-quando">2 semanas antes</div>
+          <div class="regua-acao">Primeira menção — proposta do evento, não programação. O que é, para quem é, por que importa.</div>
+        </div>
+        <div class="regua-item">
+          <div class="regua-quando">1 semana antes</div>
+          <div class="regua-acao">Vídeo do pastor ou líder do evento convocando diretamente para o grupo.</div>
+        </div>
+        <div class="regua-item">
+          <div class="regua-quando">2 dias antes</div>
+          <div class="regua-acao">Lembrete curto — só texto, sem arte. Tom de urgência real, não artificial.</div>
+        </div>
+        <div class="regua-item">
+          <div class="regua-quando">Dia do evento</div>
+          <div class="regua-acao">"Hoje é o dia" — tom humano, sem arte, máximo 3 linhas. Sem banner.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REDES SOCIAIS -->
+  <div id="pane-redes" class="pane">
+    <div class="section">
+      <div class="sec-title">Integração redes sociais</div>
+      <div class="cards-grid">
+        <div class="card purple">
+          <div class="card-header">
+            <div class="card-icon purple">▶</div>
+            <div><div class="card-title">YouTube → Instagram: protocolo pós-live</div></div>
+          </div>
+          <div class="card-desc">A cada culto ao vivo no YouTube, a videomaker extrai 3 saídas obrigatórias: recorte de 60–90s para Reel, frase central para card no feed, trecho de adoração para Reel de atmosfera. Isso triplica o aproveitamento sem gerar trabalho novo de conteúdo.</div>
+          <span class="card-tag tag-gray">Responsável: videomaker</span>
+        </div>
+        <div class="card blue">
+          <div class="card-header">
+            <div class="card-icon blue">◫</div>
+            <div><div class="card-title">Frequência mínima de feed</div></div>
+          </div>
+          <div class="card-desc">4–5 posts por semana no feed, distribuídos pelos 5 pilares: Presença, Mensagem, Convite, Transformação e Identidade. Stories diários com bastidores, contagem regressiva e reforço de eventos.</div>
+          <span class="card-tag tag-blue">4–5 posts por semana</span>
+        </div>
+        <div class="card gold">
+          <div class="card-header">
+            <div class="card-icon gold">⇄</div>
+            <div><div class="card-title">Sincronização WhatsApp e Instagram</div></div>
+          </div>
+          <div class="card-desc">A arte do sábado vai para WhatsApp e feed simultaneamente. O vídeo do pastor da terça vai para o WhatsApp às 20h e para os stories do Instagram no mesmo horário. Um conteúdo, dois canais — sem retrabalho da equipe.</div>
+          <span class="card-tag tag-gold">Eficiência de produção</span>
+        </div>
+        <div class="card green">
+          <div class="card-header">
+            <div class="card-icon green">◆</div>
+            <div><div class="card-title">Testemunho — mínimo 2x por mês no feed</div></div>
+          </div>
+          <div class="card-desc">O coordenador de atmosfera ou diaconal coleta ativamente 1 testemunho por culto de domingo e por evento. O MKT transforma em vídeo curto ou card. Esse é o conteúdo de maior poder de atração de novos visitantes — prova real do que acontece dentro da IDG.</div>
+          <span class="card-tag tag-green">Processo ativo — não espontâneo</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Os 5 pilares editoriais</div>
+      <div class="cards-grid">
+        <div class="card gold">
+          <div class="card-title" style="margin-bottom:6px">Presença</div>
+          <div class="card-desc">Registro real dos cultos e eventos. Mostra para quem não foi o que perdeu. Valida para quem foi que o momento foi real. Reels curtos, carrosséis, stories de bastidores.</div>
+        </div>
+        <div class="card purple">
+          <div class="card-title" style="margin-bottom:6px">Mensagem</div>
+          <div class="card-desc">Recortes da pregação. Um trecho, uma frase, um momento que resume o culto. Entrega valor para quem não foi. Reels de 60–90s do YouTube + card com frase.</div>
+        </div>
+        <div class="card blue">
+          <div class="card-title" style="margin-bottom:6px">Convite</div>
+          <div class="card-desc">Antecipação de eventos. Não é divulgação — é preparação de expectativa. Gera movimento antes do evento com no mínimo 7 dias de antecedência.</div>
+        </div>
+        <div class="card coral">
+          <div class="card-title" style="margin-bottom:6px">Transformação</div>
+          <div class="card-desc">Testemunhos reais. Maior ativo de atração de novos membros. Precisa virar processo — coleta ativa pós-culto e pós-evento. Mínimo 2x por mês.</div>
+        </div>
+        <div class="card green">
+          <div class="card-title" style="margin-bottom:6px">Identidade</div>
+          <div class="card-desc">Conteúdo que comunica os valores da IDG sem ser anúncio de evento. Constrói marca no longo prazo. 1–2x por semana. Card com frase, Reel curto do pastor.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AÇÕES NO CULTO -->
+  <div id="pane-culto" class="pane">
+    <div class="section">
+      <div class="sec-title">Ações dentro do culto</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">A chamada do domingo para a quarta precisa mudar</div>
+            <div class="step-desc">Hoje: "Na quarta às 20h tem culto, venham." Isso não ativa ninguém. A chamada precisa comunicar o que é diferente na quarta e por que aquele momento específico importa para quem está carregando algo da semana.</div>
+            <div class="script-block">"Na quarta à noite temos um momento diferente — mais íntimo, focado em oração e ministração pessoal. Se você está carregando algo desta semana, a Quarta do Encontro foi feita para isso. Às 20h. Há um lugar preparado para você."</div>
+            <span class="card-tag tag-gold" style="display:inline-block;margin-top:10px">Responsável: coordenador litúrgico</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Registro obrigatório de presença em todo culto</div>
+            <div class="step-desc">Todo culto e evento registra: número total de presentes e número de visitantes identificados separadamente. Os dados chegam ao coordenador ADM toda segunda para alimentar o painel de acompanhamento. Sem dado não há gestão.</div>
+            <span class="card-tag tag-blue" style="display:inline-block;margin-top:10px">Responsável: diaconal</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Abordagem pessoal pós-culto de domingo</div>
+            <div class="step-desc">Antes de as pessoas saírem do domingo, alguém da equipe de atmosfera ou diaconal aborda 5 a 10 pessoas que não aparece na quarta e faz convite individual. Não panfleto, não grupo — olho no olho. Cada coordenador é responsável pela sua esfera de relacionamento.</div>
+            <span class="card-tag tag-green" style="display:inline-block;margin-top:10px">5–10 pessoas por domingo</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Protocolo de acompanhamento de visitantes</div>
+            <div class="step-desc">Todo visitante identificado no culto entra num fluxo de 3 mensagens no WhatsApp em 7 dias: boas-vindas no dia, convite para a próxima quarta na terça, convite para o próximo domingo no sábado. Responsável: atmosfera + secretaria.</div>
+            <span class="card-tag tag-gray" style="display:inline-block;margin-top:10px">Responsável: atmosfera + secretaria</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BRIEFING LIDERANÇA -->
+  <div id="pane-lider" class="pane">
+    <div class="alert">
+      <div class="alert-icon">◎</div>
+      <div>Este briefing é para coordenadores, líderes de células e ministérios. O objetivo é mapear membros com baixa frequência na quarta, fazer convite individual e coletar feedback sobre os motivos de ausência para alimentar o diagnóstico estratégico.</div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Protocolo de ativação — 4 passos</div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Mapear membros com baixa frequência na quarta</div>
+            <div class="step-desc">Cada líder identifica na sua esfera de relacionamento quem não tem aparecido na Quarta do Encontro. Critério: ausente nas últimas 3 quartas ou mais. Foco inicial nos membros que frequentam o domingo mas não a quarta — esses têm a menor barreira de entrada.</div>
+            <span class="card-tag tag-amber" style="display:inline-block;margin-top:10px">Meta: 5 a 10 nomes por líder</span>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Fazer o contato individual — nunca no grupo</div>
+            <div class="step-desc">Presencialmente no domingo ou por mensagem direta. A abordagem não é cobrança — é cuidado pastoral. O tom é: "Senti sua falta. O que está acontecendo? Deixa eu te contar sobre o que temos preparado para esta quarta."</div>
+            <div class="script-block">"Oi [nome], estava pensando em você. Tem um tempo que não te vejo na quarta. Tudo bem? Pergunto porque esta quarta a gente tem um momento especial e queria te convidar pessoalmente."</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Coletar o motivo de ausência e registrar</div>
+            <div class="step-desc">Após o contato, identificar e registrar o motivo de ausência. Esse dado vai para Douglas Gomes semanalmente para identificar padrões e ajustar a estratégia conforme a realidade da base.</div>
+            <div class="feedback-grid">
+              <div class="fb-item"><div class="fb-item-icon">⊡</div>Trabalho ou compromisso fixo na quarta</div>
+              <div class="fb-item"><div class="fb-item-icon">⊡</div>Distância ou transporte</div>
+              <div class="fb-item"><div class="fb-item-icon">⊡</div>Questão familiar ou pessoal</div>
+              <div class="fb-item"><div class="fb-item-icon">⊡</div>Perdeu o hábito ou desânimo</div>
+              <div class="fb-item"><div class="fb-item-icon">⊡</div>Não sabia da programação</div>
+              <div class="fb-item"><div class="fb-item-icon">⊡</div>Outro — registrar livremente</div>
+            </div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <div class="step-title">Reportar semanalmente para o MKT</div>
+            <div class="step-desc">Todo coordenador envia para Douglas Gomes até toda segunda-feira às 12h: número de contatos feitos, motivos de ausência coletados e quantos confirmaram presença para a quarta seguinte. Formato livre — pode ser áudio.</div>
+            <span class="card-tag tag-gray" style="display:inline-block;margin-top:10px">Prazo: toda segunda até 12h</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METAS -->
+  <div id="pane-metas" class="pane">
+    <div class="section">
+      <div class="sec-title">Metas de frequência — 90 dias</div>
+      <div class="goals-grid">
+        <div class="goal-card">
+          <div class="goal-top"><div class="goal-name">Quarta do Encontro</div><div class="goal-prazo">30 dias</div></div>
+          <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:52%;background:var(--blue)"></div></div>
+          <div class="goal-nums"><div class="goal-atual">Atual: 94 pessoas</div><div class="goal-meta">→ 120</div></div>
+        </div>
+        <div class="goal-card">
+          <div class="goal-top"><div class="goal-name">Quarta do Encontro</div><div class="goal-prazo">60 dias</div></div>
+          <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:65%;background:var(--green)"></div></div>
+          <div class="goal-nums"><div class="goal-atual">Base: 120</div><div class="goal-meta">→ 150</div></div>
+        </div>
+        <div class="goal-card">
+          <div class="goal-top"><div class="goal-name">Quarta do Encontro</div><div class="goal-prazo">90 dias</div></div>
+          <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:78%;background:var(--amber)"></div></div>
+          <div class="goal-nums"><div class="goal-atual">Base: 150</div><div class="goal-meta">→ 180</div></div>
+        </div>
+        <div class="goal-card">
+          <div class="goal-top"><div class="goal-name">Alcance WhatsApp</div><div class="goal-prazo">30 dias</div></div>
+          <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:60%;background:var(--purple)"></div></div>
+          <div class="goal-nums"><div class="goal-atual">Atual: 600</div><div class="goal-meta">→ 750</div></div>
+        </div>
+        <div class="goal-card">
+          <div class="goal-top"><div class="goal-name">Visitantes identificados</div><div class="goal-prazo">30 dias</div></div>
+          <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:10%;background:var(--coral)"></div></div>
+          <div class="goal-nums"><div class="goal-atual">Atual: não medido</div><div class="goal-meta">Começar a medir</div></div>
+        </div>
+        <div class="goal-card">
+          <div class="goal-top"><div class="goal-name">Feedbacks de líderes</div><div class="goal-prazo">30 dias</div></div>
+          <div class="goal-bar-bg"><div class="goal-bar-fill" style="width:5%;background:var(--gold)"></div></div>
+          <div class="goal-nums"><div class="goal-atual">Atual: zero</div><div class="goal-meta">→ 50 contatos</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">O que medir toda semana</div>
+      <div class="medicao-grid">
+        <div class="medicao-item">
+          <div class="medicao-title">Presença da quarta</div>
+          <div class="medicao-desc">Número total registrado pelo diaconal em todo culto de quarta</div>
+        </div>
+        <div class="medicao-item">
+          <div class="medicao-title">Visitantes identificados</div>
+          <div class="medicao-desc">Número de fichas preenchidas no culto, separado do total de membros</div>
+        </div>
+        <div class="medicao-item">
+          <div class="medicao-title">Contatos da liderança</div>
+          <div class="medicao-desc">Número de membros abordados individualmente por cada líder</div>
+        </div>
+        <div class="medicao-item">
+          <div class="medicao-title">Motivos de ausência</div>
+          <div class="medicao-desc">Categorias coletadas pelos líderes — alimenta o diagnóstico estratégico</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-title">Sinal de alerta</div>
+      <div class="alert">
+        <div class="alert-icon">⚠</div>
+        <div>Se após 30 dias a média da quarta não subir pelo menos 15% — de 94 para 108 ou mais — significa que uma das três alavancas não está sendo executada. Diagnosticar qual antes de mudar a estratégia. Não trocar o plano antes de executar o plano.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <div class="footer-left">Briefing de Ativação — <span>Igreja de Deus no Guará</span> · Método ARCG</div>
+  <div class="footer-right">Reunião · 19 Mai 2026</div>
+</div>
+
+<script>
+  function showTab(id, btn) {
+    document.querySelectorAll('.pane').forEach(function(p){ p.classList.remove('active'); });
+    document.querySelectorAll('.tab-btn').forEach(function(t){ t.classList.remove('active'); });
+    document.getElementById('pane-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+</script>
+
+</body>
+</html>
